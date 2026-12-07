@@ -3,14 +3,15 @@ import { simplifyDebts } from "./settlement";
 
 describe("settlement", () => {
   it("simplifies the Udaipur demo into two payments", () => {
-    expect(
-      simplifyDebts({
-        ananya: -80000,
-        riya: 130000,
-        kabir: -50000,
-        diya: 0
-      })
-    ).toEqual([
+    const balances = {
+      ananya: -80000,
+      riya: 130000,
+      kabir: -50000,
+      diya: 0
+    };
+
+    expect(Object.values(balances).reduce((sum, value) => sum + value, 0)).toBe(0);
+    expect(simplifyDebts(balances)).toEqual([
       { from: "ananya", to: "riya", amountPaise: 80000 },
       { from: "kabir", to: "riya", amountPaise: 50000 }
     ]);
@@ -26,7 +27,7 @@ describe("settlement", () => {
     ).toEqual([]);
   });
 
-  it("uses deterministic tie-breaking and at most n-1 payments", () => {
+  it("uses deterministic tie-breaking and repeatedly matches the largest remaining debtor", () => {
     const payments = simplifyDebts({
       a: -7000,
       b: -3000,
@@ -35,8 +36,8 @@ describe("settlement", () => {
     });
     expect(payments).toEqual([
       { from: "a", to: "c", amountPaise: 5000 },
-      { from: "a", to: "d", amountPaise: 2000 },
-      { from: "b", to: "d", amountPaise: 3000 }
+      { from: "b", to: "d", amountPaise: 3000 },
+      { from: "a", to: "d", amountPaise: 2000 }
     ]);
     expect(payments.length).toBeLessThanOrEqual(3);
   });
