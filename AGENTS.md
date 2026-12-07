@@ -14,5 +14,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 2b — database RPC rules
-- Next: Task 4.
+- Done: Task 4 — base components and auth screens
+- Next: Task 5.
