@@ -1,0 +1,80 @@
+"use client";
+
+import { LockKeyhole, Mail, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
+import { Button, Input, WaveHeader } from "../../components";
+import { supabase } from "../../lib/supabase";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace("/");
+    });
+  }, [router]);
+
+  function validate() {
+    if (!name.trim()) return "Enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter a valid email.";
+    if (password.length < 6) return "Password must be at least 6 characters.";
+    if (password !== confirmPassword) return "Passwords do not match.";
+    return "";
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    const { error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name: name.trim() } }
+    });
+    setLoading(false);
+
+    if (signUpError) {
+      setError(signUpError.message.toLowerCase().includes("already registered") ? "That email is already registered." : signUpError.message);
+      return;
+    }
+
+    router.replace("/");
+  }
+
+  return (
+    <main className="min-h-screen bg-bg text-ink">
+      <WaveHeader />
+      <section className="mx-auto w-full max-w-md px-6 pb-12">
+        <div className="-mt-5 rounded-2xl bg-bg px-1 pt-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
+          <p className="mt-2 text-sm text-ink/65">Start splitting without the spreadsheet.</p>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <Input label="Name" placeholder="Your name" icon={UserRound} value={name} onChange={(event) => setName(event.target.value)} />
+            <Input label="Email" type="email" placeholder="you@example.com" icon={Mail} value={email} onChange={(event) => setEmail(event.target.value)} />
+            <Input label="Password" type="password" placeholder="At least 6 characters" icon={LockKeyhole} value={password} onChange={(event) => setPassword(event.target.value)} />
+            <Input label="Confirm Password" type="password" placeholder="Repeat your password" icon={LockKeyhole} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+            {error ? <p role="alert" className="text-sm text-brick">{error}</p> : null}
+            <Button type="submit" className="w-full" loading={loading}>Sign up</Button>
+          </form>
+          <p className="mt-8 text-center text-sm text-ink/65">
+            Already have an account? <Link href="/login" className="font-semibold text-teal">Login</Link>
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}
