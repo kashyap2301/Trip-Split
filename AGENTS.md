@@ -15,5 +15,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 5 — home, create trip, and join flows
-- Next: Task 6.
+- Done: Task 6 — trip page shell and Members tab
+- Next: Task 7.
