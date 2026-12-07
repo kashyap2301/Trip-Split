@@ -2,13 +2,15 @@
 
 import { LockKeyhole, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { Button, Input, WaveHeader } from "../../components";
-import { supabase } from "../../lib/supabase";
+import { getSupabase } from "../../lib/supabase";
 
 export default function SignupPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next")?.startsWith("/") ? searchParams.get("next") ?? "/" : "/";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,10 +19,11 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const supabase = getSupabase();
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/");
+      if (data.session) router.replace(nextPath);
     });
-  }, [router]);
+  }, [nextPath, router]);
 
   function validate() {
     if (!name.trim()) return "Enter your name.";
@@ -40,6 +43,7 @@ export default function SignupPage() {
 
     setError("");
     setLoading(true);
+    const supabase = getSupabase();
     const { error: signUpError } = await supabase.auth.signUp({
       email,
       password,
@@ -52,7 +56,7 @@ export default function SignupPage() {
       return;
     }
 
-    router.replace("/");
+    router.replace(nextPath);
   }
 
   return (
