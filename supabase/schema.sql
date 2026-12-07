@@ -315,3 +315,8 @@ grant execute on function public.create_trip(text, text, text, date, date, text)
 
 revoke execute on function public.join_trip_by_code(text) from public;
 grant execute on function public.join_trip_by_code(text) to authenticated;
+
+-- required table grants
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
