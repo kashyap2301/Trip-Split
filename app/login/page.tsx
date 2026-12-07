@@ -3,11 +3,11 @@
 import { Mail, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
-import { Button, Input, WaveHeader } from "../../components";
+import { FormEvent, Suspense, useEffect, useState } from "react";
+import { Button, Input, Skeleton, WaveHeader } from "../../components";
 import { getSupabase } from "../../lib/supabase";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next")?.startsWith("/") ? searchParams.get("next") ?? "/" : "/";
@@ -89,5 +89,13 @@ export default function LoginPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-bg p-6"><Skeleton className="mx-auto mt-10 h-12 max-w-md" /></main>}>
+      <LoginForm />
+    </Suspense>
   );
 }
