@@ -51,14 +51,31 @@ export default function HomePage() {
       let memberRows: TripMemberProfile[] = [];
 
       if (tripIds.length > 0) {
-        const { data, error: membersError } = await supabase
+        const { data: memberData, error: membersError } = await supabase
           .from("trip_members")
-          .select("trip_id, user_id, profiles(name)")
+          .select("trip_id, user_id")
           .in("trip_id", tripIds)
           .is("left_at", null);
 
         if (membersError) throw membersError;
-        memberRows = (data ?? []) as unknown as TripMemberProfile[];
+
+        const rawMembers = (memberData ?? []) as Array<{ trip_id: string; user_id: string }>;
+        const userIds = [...new Set(rawMembers.map((member) => member.user_id))];
+        const { data: profileData, error: profilesError } = userIds.length
+          ? await supabase.from("profiles").select("id, name").in("id", userIds)
+          : { data: [], error: null };
+
+        if (profilesError) throw profilesError;
+        const profileNames = new Map(
+          ((profileData ?? []) as Array<{ id: string; name: string | null }>).map((profile) => [
+            profile.id,
+            profile.name || "Traveller"
+          ])
+        );
+        memberRows = rawMembers.map((member) => ({
+          ...member,
+          name: profileNames.get(member.user_id) || "Traveller"
+        }));
       }
 
       const loadedTrips = records.map((trip) => ({
@@ -67,7 +84,7 @@ export default function HomePage() {
           .filter((member) => member.trip_id === trip.id)
           .map((member) => ({
             id: member.user_id,
-            name: member.profiles?.name || "Traveller"
+            name: member.name
           }))
       }));
 
