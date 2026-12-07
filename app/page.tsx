@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar, BottomTabBar, Button, Card, Chip, EmptyState, Skeleton, WaveHeader } from "../components";
 import { getCurrentUser } from "../lib/auth";
-import { formatTripDates, type TripMemberProfile, type TripRecord } from "../lib/trips";
 import { getSupabase } from "../lib/supabase";
+import { formatTripDates, type TripMemberProfile, type TripRecord } from "../lib/trips";
 
 type TripRow = {
   trip_id: string;
@@ -18,6 +18,15 @@ type TripRow = {
 type TripCardData = TripRecord & {
   members: Array<{ id: string; name: string }>;
 };
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string") return message;
+  }
+  return "The trip list could not be loaded.";
+}
 
 export default function HomePage() {
   const router = useRouter();
@@ -30,76 +39,77 @@ export default function HomePage() {
     let mounted = true;
 
     async function loadHome() {
-      const currentUser = await getCurrentUser();
-      if (!currentUser) {
-        router.replace("/login");
-        return;
-      }
+      setLoading(true);
+      setError("");
 
-      const supabase = getSupabase();
-      const { data: tripRows, error: tripError } = await supabase
-        .from("trip_members")
-        .select("trip_id, trips(id, name, origin, destination, start_date, end_date, status, join_code)")
-        .eq("user_id", currentUser.id)
-        .is("left_at", null);
+      try {
+        const currentUser = await getCurrentUser();
+        if (!currentUser) {
+          router.replace("/login");
+          return;
+        }
 
-      if (tripError) throw tripError;
+        if (mounted) setUser(currentUser);
 
-      const rows = (tripRows ?? []) as unknown as TripRow[];
-      const records = rows.map((row) => row.trips).filter((trip): trip is TripRecord => Boolean(trip));
-      const tripIds = records.map((trip) => trip.id);
-      let memberRows: TripMemberProfile[] = [];
-
-      if (tripIds.length > 0) {
-        const { data: memberData, error: membersError } = await supabase
+        const supabase = getSupabase();
+        const { data: tripRows, error: tripError } = await supabase
           .from("trip_members")
-          .select("trip_id, user_id")
-          .in("trip_id", tripIds)
+          .select("trip_id, trips(id, name, origin, destination, start_date, end_date, status, join_code)")
+          .eq("user_id", currentUser.id)
           .is("left_at", null);
 
-        if (membersError) throw membersError;
+        if (tripError) throw tripError;
 
-        const rawMembers = (memberData ?? []) as Array<{ trip_id: string; user_id: string }>;
-        const userIds = [...new Set(rawMembers.map((member) => member.user_id))];
-        const { data: profileData, error: profilesError } = userIds.length
-          ? await supabase.from("profiles").select("id, name").in("id", userIds)
-          : { data: [], error: null };
+        const rows = (tripRows ?? []) as unknown as TripRow[];
+        const records = rows.map((row) => row.trips).filter((trip): trip is TripRecord => Boolean(trip));
+        const tripIds = records.map((trip) => trip.id);
+        let memberRows: TripMemberProfile[] = [];
 
-        if (profilesError) throw profilesError;
-        const profileNames = new Map(
-          ((profileData ?? []) as Array<{ id: string; name: string | null }>).map((profile) => [
-            profile.id,
-            profile.name || "Traveller"
-          ])
-        );
-        memberRows = rawMembers.map((member) => ({
-          ...member,
-          name: profileNames.get(member.user_id) || "Traveller"
-        }));
-      }
+        if (tripIds.length > 0) {
+          const { data: memberData, error: membersError } = await supabase
+            .from("trip_members")
+            .select("trip_id, user_id")
+            .in("trip_id", tripIds)
+            .is("left_at", null);
 
-      const loadedTrips = records.map((trip) => ({
-        ...trip,
-        members: memberRows
-          .filter((member) => member.trip_id === trip.id)
-          .map((member) => ({
-            id: member.user_id,
-            name: member.name
-          }))
-      }));
+          if (membersError) throw membersError;
 
-      if (!mounted) return;
-      setUser(currentUser);
-      setTrips(loadedTrips);
-      setLoading(false);
-    }
+          const rawMembers = (memberData ?? []) as Array<{ trip_id: string; user_id: string }>;
+          const userIds = [...new Set(rawMembers.map((member) => member.user_id))];
+          const { data: profileData, error: profilesError } = userIds.length
+            ? await supabase.from("profiles").select("id, name").in("id", userIds)
+            : { data: [], error: null };
 
-    void loadHome().catch(() => {
-      if (mounted) {
-        setError("We couldn't load your trips. Please try again.");
+          if (profilesError) throw profilesError;
+          const profileNames = new Map(
+            ((profileData ?? []) as Array<{ id: string; name: string | null }>).map((profile) => [
+              profile.id,
+              profile.name || "Traveller"
+            ])
+          );
+          memberRows = rawMembers.map((member) => ({
+            ...member,
+            name: profileNames.get(member.user_id) || "Traveller"
+          }));
+        }
+
+        if (!mounted) return;
+        setTrips(records.map((trip) => ({
+          ...trip,
+          members: memberRows
+            .filter((member) => member.trip_id === trip.id)
+            .map((member) => ({ id: member.user_id, name: member.name }))
+        })));
+        setLoading(false);
+      } catch (loadError) {
+        if (!mounted) return;
+        setError(errorMessage(loadError));
+        setTrips([]);
         setLoading(false);
       }
-    });
+    }
+
+    void loadHome();
 
     return () => {
       mounted = false;
@@ -114,6 +124,24 @@ export default function HomePage() {
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-screen bg-bg pb-24 text-ink">
+        <WaveHeader />
+        <section className="mx-auto max-w-md px-6 pb-8">
+          <Card className="-mt-5 text-center">
+            <h1 className="text-xl font-semibold">Couldn&apos;t load your trips</h1>
+            <p className="mt-2 break-words text-sm text-ink/65">{error}</p>
+            <Button className="mt-6 w-full" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+          </Card>
+        </section>
+        <BottomTabBar active="trips" />
       </main>
     );
   }
@@ -139,8 +167,6 @@ export default function HomePage() {
             <UserPlus size={17} /> Join trip
           </Button>
         </div>
-
-        {error ? <p role="alert" className="mt-5 text-sm text-brick">{error}</p> : null}
 
         <div className="mt-9 flex items-center justify-between">
           <h2 className="text-xl font-semibold">Your trips</h2>
