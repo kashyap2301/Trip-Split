@@ -11,6 +11,7 @@ Rules:
 - Settlement: match largest debtor to largest creditor repeatedly.
 - No secrets in the repo. Env vars only. Keep .env.example updated.
 - One task per run. - You cannot run code here. Write simple, careful code, add Vitest tests for logic, and never claim build or tests pass. CI checks them.
+- Any component using useSearchParams must be wrapped in <Suspense>. Never create the Supabase client at module top level. Never leave a blank page on error: show an error card.
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
