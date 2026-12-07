@@ -2,13 +2,15 @@
 
 import { Mail, LockKeyhole } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { Button, Input, WaveHeader } from "../../components";
-import { supabase } from "../../lib/supabase";
+import { getSupabase } from "../../lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next")?.startsWith("/") ? searchParams.get("next") ?? "/" : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -17,10 +19,11 @@ export default function LoginPage() {
   const [demoLoading, setDemoLoading] = useState(false);
 
   useEffect(() => {
+    const supabase = getSupabase();
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/");
+      if (data.session) router.replace(nextPath);
     });
-  }, [router]);
+  }, [nextPath, router]);
 
   async function submit(emailValue: string, passwordValue: string, isDemo = false) {
     setError("");
@@ -31,10 +34,8 @@ export default function LoginPage() {
 
     setLoading(!isDemo);
     setDemoLoading(isDemo);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: emailValue,
-      password: passwordValue
-    });
+    const supabase = getSupabase();
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: emailValue, password: passwordValue });
     setLoading(false);
     setDemoLoading(false);
 
@@ -43,7 +44,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.replace("/");
+    router.replace(nextPath);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
