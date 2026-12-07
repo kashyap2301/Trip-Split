@@ -14,5 +14,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 2a — database schema
-- Next: Task 2b.
+- Done: Task 3 — pure money logic and Vitest tests
+- Next: Task 4.
