@@ -14,5 +14,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 4 — base components and auth screens
-- Next: Task 5.
+- Done: Task 5 — home, create trip, and join flows
+- Next: Task 6.
