@@ -1,85 +1,175 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
-import { LogOut } from "lucide-react";
+import { MapPinned, Plus, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Avatar, Button, Card, Skeleton, WaveHeader } from "../components";
-import { getCurrentUser, signOut } from "../lib/auth";
+import { Avatar, BottomTabBar, Button, Card, Chip, EmptyState, Skeleton, WaveHeader } from "../components";
+import { getCurrentUser } from "../lib/auth";
+import { formatTripDates, type TripMemberProfile, type TripRecord } from "../lib/trips";
+import { getSupabase } from "../lib/supabase";
+
+type TripRow = {
+  trip_id: string;
+  trips: TripRecord | null;
+};
+
+type TripCardData = TripRecord & {
+  members: Array<{ id: string; name: string }>;
+};
 
 export default function HomePage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [trips, setTrips] = useState<TripCardData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let mounted = true;
 
-    getCurrentUser()
-      .then((currentUser) => {
-        if (!mounted) return;
-        if (!currentUser) {
-          router.replace("/login");
-          return;
-        }
-        setUser(currentUser);
+    async function loadHome() {
+      const currentUser = await getCurrentUser();
+      if (!currentUser) {
+        router.replace("/login");
+        return;
+      }
+
+      const supabase = getSupabase();
+      const { data: tripRows, error: tripError } = await supabase
+        .from("trip_members")
+        .select("trip_id, trips(id, name, origin, destination, start_date, end_date, status, join_code)")
+        .eq("user_id", currentUser.id)
+        .is("left_at", null);
+
+      if (tripError) throw tripError;
+
+      const rows = (tripRows ?? []) as unknown as TripRow[];
+      const records = rows.map((row) => row.trips).filter((trip): trip is TripRecord => Boolean(trip));
+      const tripIds = records.map((trip) => trip.id);
+      let memberRows: TripMemberProfile[] = [];
+
+      if (tripIds.length > 0) {
+        const { data, error: membersError } = await supabase
+          .from("trip_members")
+          .select("trip_id, user_id, profiles(name)")
+          .in("trip_id", tripIds)
+          .is("left_at", null);
+
+        if (membersError) throw membersError;
+        memberRows = (data ?? []) as unknown as TripMemberProfile[];
+      }
+
+      const loadedTrips = records.map((trip) => ({
+        ...trip,
+        members: memberRows
+          .filter((member) => member.trip_id === trip.id)
+          .map((member) => ({
+            id: member.user_id,
+            name: member.profiles?.name || "Traveller"
+          }))
+      }));
+
+      if (!mounted) return;
+      setUser(currentUser);
+      setTrips(loadedTrips);
+      setLoading(false);
+    }
+
+    void loadHome().catch(() => {
+      if (mounted) {
+        setError("We couldn't load your trips. Please try again.");
         setLoading(false);
-      })
-      .catch(() => {
-        if (mounted) router.replace("/login");
-      });
+      }
+    });
 
     return () => {
       mounted = false;
     };
   }, [router]);
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await signOut();
-      router.replace("/login");
-    } finally {
-      setSigningOut(false);
-    }
-  }
-
-  if (loading || !user) {
+  if (loading) {
     return (
       <main className="min-h-screen bg-bg p-6">
-        <Skeleton className="mx-auto mt-10 h-12 max-w-md" />
+        <div className="mx-auto max-w-md space-y-4">
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
       </main>
     );
   }
 
-  const name =
-    (user.user_metadata?.name as string | undefined) ||
-    user.email?.split("@")[0] ||
-    "traveller";
+  if (!user) return null;
+
+  const name = (user.user_metadata?.name as string | undefined) || user.email?.split("@")[0] || "traveller";
 
   return (
-    <main className="min-h-screen bg-bg text-ink">
+    <main className="min-h-screen bg-bg pb-24 text-ink">
       <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-12">
-        <Card className="-mt-5">
-          <div className="flex items-center gap-4">
-            <Avatar name={name} size="lg" />
-            <div>
-              <p className="text-sm text-ink/60">Welcome back</p>
-              <h1 className="text-2xl font-semibold">Hi, {name}</h1>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            className="mt-8 w-full"
-            loading={signingOut}
-            onClick={() => void handleSignOut()}
-          >
-            <LogOut size={17} /> Sign out
+      <section className="mx-auto max-w-md px-6 pb-8">
+        <div className="-mt-5">
+          <p className="text-sm text-ink/60">Good to see you</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Hi, {name}</h1>
+        </div>
+
+        <div className="mt-7 flex gap-3">
+          <Button className="flex-1" onClick={() => router.push("/trips/new")}>
+            <Plus size={17} /> Create trip
           </Button>
-        </Card>
+          <Button variant="outline" className="flex-1" onClick={() => router.push("/join")}>
+            <UserPlus size={17} /> Join trip
+          </Button>
+        </div>
+
+        {error ? <p role="alert" className="mt-5 text-sm text-brick">{error}</p> : null}
+
+        <div className="mt-9 flex items-center justify-between">
+          <h2 className="text-xl font-semibold">Your trips</h2>
+          <Chip>{trips.length}</Chip>
+        </div>
+
+        {trips.length === 0 ? (
+          <Card className="mt-4">
+            <EmptyState
+              title="No trips yet"
+              description="Create a trip or join one with a code to start splitting."
+              action={<MapPinned size={52} className="text-sage" />}
+            />
+          </Card>
+        ) : (
+          <div className="mt-4 space-y-4">
+            {trips.map((trip) => (
+              <Link key={trip.id} href={`/trips/${trip.id}`} className="block">
+                <Card className="transition-shadow hover:shadow-md">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-lg font-semibold">{trip.name}</h3>
+                    <Chip className={trip.status === "active" ? "bg-sage/20 text-teal" : "bg-ink/10 text-ink/60"}>
+                      {trip.status === "active" ? "Active" : "Closed"}
+                    </Chip>
+                  </div>
+                  <p className="mt-2 text-sm text-ink/65">{trip.origin} → {trip.destination}</p>
+                  <p className="mt-1 text-sm text-ink/55">{formatTripDates(trip.start_date, trip.end_date)}</p>
+                  <div className="mt-5 flex items-end justify-between gap-3">
+                    <div className="flex -space-x-2">
+                      {trip.members.slice(0, 4).map((member) => (
+                        <Avatar key={member.id} name={member.name} size="sm" />
+                      ))}
+                      {trip.members.length > 4 ? <Chip className="ml-3">+{trip.members.length - 4}</Chip> : null}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-ink/55">Your balance</p>
+                      <p className="font-semibold text-teal">₹0</p>
+                    </div>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
+      <BottomTabBar active="trips" />
     </main>
   );
 }
