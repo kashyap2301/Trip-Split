@@ -1,0 +1,18 @@
+# Trip split (solo hackathon, deadline 8 Dec 2026 18:00 IST)
+
+Stack: Next.js 14 App Router, TypeScript, Tailwind, Supabase (Postgres, Auth, Realtime), Recharts, Vercel.
+Design: PNGs in /design are the source of truth. Match them. Do not redesign.
+Tokens: bg #FFFCF7, cream #F2E3C6, tan #D9A066, sage #7F9C7A, teal #3F6B6B, text #20394A, red #B5523B. Font Inter. Cards 16px radius, underline inputs, tan wave header.
+
+Rules:
+- Money = integer paise. Split/settlement = pure functions in /lib/logic with Vitest tests. Never use an LLM for money.
+- A member is charged only for expenses between joined_at and left_at, unless Admin sets "Include anyway". Enforce on the server (SQL/RPC), not only in the UI.
+- Equal split uses largest-remainder so shares sum exactly.
+- Settlement: match largest debtor to largest creditor repeatedly.
+- No secrets in the repo. Env vars only. Keep .env.example updated.
+- One task per run. Commit when it builds. Do not touch unrelated files.
+- Reply with a short summary, not full file contents.
+
+STATUS (update after each task):
+- Done: nothing yet
+- Next: Task 1
