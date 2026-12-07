@@ -14,5 +14,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: nothing yet
-- Next: Task 1
+- Done: Task 1 — project skeleton
+- Next: Task 2
