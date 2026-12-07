@@ -12,7 +12,7 @@ export type TripRecord = {
 export type TripMemberProfile = {
   trip_id: string;
   user_id: string;
-  profiles: { name: string | null } | null;
+  name: string;
 };
 
 export function formatTripDates(startDate: string, endDate: string): string {
