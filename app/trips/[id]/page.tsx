@@ -3,10 +3,8 @@
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowLeft,
-  Check,
   Clock3,
   Copy,
-  Link as LinkIcon,
   LockKeyhole,
   Share2,
   X
