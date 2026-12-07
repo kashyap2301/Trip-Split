@@ -94,6 +94,6 @@ describe("balances", () => {
         ["a", "b"],
         [{ from: "b", to: "a", amountPaise: 3000 }]
       )
-    ).toEqual({ a: 1000, b: -5000 });
+    ).toEqual({ a: 5000, b: -5000 });
   });
 });
