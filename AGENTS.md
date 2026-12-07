@@ -10,9 +10,9 @@ Rules:
 - Equal split uses largest-remainder so shares sum exactly.
 - Settlement: match largest debtor to largest creditor repeatedly.
 - No secrets in the repo. Env vars only. Keep .env.example updated.
-- One task per run. Commit when it builds. Do not touch unrelated files.
+- One task per run. - You cannot run code here. Write simple, careful code, add Vitest tests for logic, and never claim build or tests pass. CI checks them.
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
 - Done: Task 1 — project skeleton
-- Next: Task 2
+- Next: Task 2.
