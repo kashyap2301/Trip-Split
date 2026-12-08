@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis
 } from "recharts";
-import { ArrowLeft, Download, LockKeyhole, Share2 } from "lucide-react";
+import { ArrowLeft, Download, Share2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, Card, Chip, Skeleton, WaveHeader } from "@/components";
@@ -97,12 +97,6 @@ function dayNumber(startDate: string, value: string): number {
   const start = new Date(startDate + "T00:00:00").getTime();
   const date = new Date(value).getTime();
   return Math.floor((date - start) / 86400000) + 1;
-}
-
-function dayLabel(startDate: string, offset: number): string {
-  const date = new Date(startDate + "T00:00:00");
-  date.setDate(date.getDate() + offset);
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(date);
 }
 
 function buildSummary(
@@ -377,7 +371,6 @@ export default function TripSummaryPage() {
     );
   }
 
-  const categoryTotal = summary.categoryData.reduce((sum, item) => sum + item.value, 0);
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
       <WaveHeader />
