@@ -21,6 +21,7 @@ import { computeBalances, simplifyDebts, type Payment } from "@/lib/logic";
 import { formatPaise } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 import { formatTripDates } from "@/lib/trips";
+import { displayName } from "@/lib/display";
 
 type Trip = {
   id: string;
@@ -234,7 +235,7 @@ export default function TripSummaryPage() {
         );
         const members = rawMembers.map((member) => ({
           id: member.id,
-          name: names.get(member.user_id) || "Traveller"
+          name: displayName(names.get(member.user_id))
         }));
 
         const expensesResult = await supabase
@@ -373,8 +374,8 @@ export default function TripSummaryPage() {
 
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-5xl px-6 pb-10">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-10">
         <button type="button" onClick={() => router.push("/trips/" + summary.trip.id)} className="-mt-3 mb-5 flex items-center gap-2 text-sm font-medium text-teal">
           <ArrowLeft size={18} /> Trip
         </button>
@@ -382,7 +383,7 @@ export default function TripSummaryPage() {
           <div>
             <p className="text-sm text-ink/60">{formatTripDates(summary.trip.start_date, summary.trip.end_date)}</p>
             <h1 className="mt-1 text-3xl font-semibold">Trip Summary</h1>
-            <p className="mt-1 font-medium text-ink/75">{summary.trip.name}</p>
+            <p className="mt-1 font-medium text-ink/75">{displayName(summary.trip.name)}</p>
           </div>
           <Chip className="bg-ink/10 text-ink/65">Closed</Chip>
         </div>
@@ -477,7 +478,7 @@ export default function TripSummaryPage() {
                 return (
                   <div key={key} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cream px-4 py-3">
                     <div>
-                      <p className="font-semibold">{from?.name || "Traveller"} pays → {to?.name || "Traveller"}</p>
+                      <p className="font-semibold">{displayName(from?.name)} pays → {displayName(to?.name)}</p>
                       <p className="mt-1 text-sm text-teal">{formatPaise(payment.amountPaise)}</p>
                     </div>
                     <Button className="min-h-10 px-3 text-xs" loading={markingPayment === key} onClick={() => void markPaid(payment)}>
