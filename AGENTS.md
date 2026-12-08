@@ -15,5 +15,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 6 — trip page shell and Members tab
-- Next: Task 7.
+- Done: Task 7 — RPC parameter audit and error details
+- Next: Task 8.
