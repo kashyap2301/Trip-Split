@@ -3,8 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ClipboardEvent, FormEvent, useRef, useState } from "react";
-import { Button, Card, WaveHeader } from "../../components";
-import { getSupabase } from "../../lib/supabase";
+import { Button, Card, WaveHeader } from "@/components";
+import { getSupabase } from "@/lib/supabase";
 
 const CODE_LENGTH = 6;
 
