@@ -25,8 +25,14 @@ function expenseTime(date: string): string {
   return new Date(date + "T" + time).toISOString();
 }
 
-function dayNumber(start: string, value: string): number {
-  return Math.max(1, Math.floor((new Date(value).getTime() - new Date(start + "T00:00:00").getTime()) / 86400000) + 1);
+function dayNumber(start: string | Date, value: string | Date): number {
+  const startDate = start instanceof Date ? new Date(start.getTime()) : new Date(start + "T00:00:00");
+  const valueDate = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  return Math.max(1, Math.floor((valueDate.getTime() - startDate.getTime()) / 86400000) + 1);
+}
+
+function asDate(value: string | Date): Date {
+  return value instanceof Date ? new Date(value.getTime()) : new Date(value);
 }
 
 function errorText(error: unknown): string {
@@ -142,18 +148,221 @@ export default function AddExpensePage() {
   if (error && !trip) return <main className="min-h-screen bg-bg px-6 py-12 text-ink"><Card className="mx-auto max-w-md text-center"><h1 className="text-xl font-semibold">Unable to add expense</h1><p className="mt-2 break-words text-sm text-ink/65">{error}</p><Button className="mt-6 w-full" onClick={() => window.location.reload()}>Try again</Button></Card></main>;
   if (!trip) return null;
 
-  return <main className="min-h-screen bg-bg pb-10 text-ink"><WaveHeader /><section className="mx-auto max-w-md px-6 pb-8"><button type="button" onClick={() => router.back()} className="-mt-3 mb-5 flex items-center gap-2 text-sm font-medium text-teal"><ArrowLeft size={18} /> Expenses</button><Card><h1 className="text-3xl font-semibold">Add expense</h1><form onSubmit={save} className="mt-6 space-y-5">
-    <Input label="Amount (₹)" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} className="text-3xl font-semibold" />
-    <Input label="Title" placeholder="Guesthouse" value={title} onChange={(event) => setTitle(event.target.value)} />
-    <label className="block text-sm font-medium">Category<select value={category} onChange={(event) => setCategory(event.target.value as Category)} className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-3 py-3">{categories.map((item) => <option key={item} value={item}>{item[0].toUpperCase() + item.slice(1)}</option>)}</select></label>
-    <Input label="Date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-    <label className="block text-sm font-medium">Paid by<select value={paidBy} onChange={(event) => setPaidBy(event.target.value)} className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-3 py-3">{members.filter((item) => !item.leftAt).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-    <div><div className="flex rounded-xl bg-cream p-1"><button type="button" onClick={() => setSplit("equal")} className={split === "equal" ? "flex-1 rounded-lg bg-bg py-2 text-sm font-semibold text-teal" : "flex-1 py-2 text-sm text-ink/60"}>Equal</button><button type="button" onClick={() => setSplit("exact")} className={split === "exact" ? "flex-1 rounded-lg bg-bg py-2 text-sm font-semibold text-teal" : "flex-1 py-2 text-sm text-ink/60"}>Exact</button></div>
-      <div className="mt-4 space-y-3">{members.map((member) => { const isEligible = eligibleIds.has(member.id); const isSelected = selected.includes(member.id); const isForced = forced.includes(member.id); const joinedLater = new Date(member.joinedAt).getTime() > new Date(expenseTime(date)).getTime(); return <div key={member.id} className={isEligible || isForced ? "rounded-xl bg-white p-3" : "rounded-xl bg-ink/5 p-3 opacity-60"}><div className="flex items-center gap-3"><input type="checkbox" checked={isSelected} disabled={!isEligible && !isForced} onChange={() => toggleSelected(member.id)} /><span className="flex-1 text-sm font-medium">{member.name}</span>{isSelected ? <span className="text-sm font-semibold">{formatRupeeInput(shares[member.id] || 0)}</span> : null}</div>{!isEligible && !isForced ? <p className="mt-1 text-xs text-ink/55">{joinedLater ? "Joined Day " + dayNumber(trip.start_date, member.joinedAt) : "Left Day " + dayNumber(trip.start_date, member.leftAt || expenseTime(date))}</p> : null}{!isEligible && admin ? <button type="button" onClick={() => toggleForced(member.id)} className="mt-2 text-xs font-semibold text-teal">{isForced ? "Remove include anyway" : "Include anyway"}</button> : null}{isSelected && split === "exact" ? <div className="mt-2 flex items-center justify-between"><button type="button" onClick={() => changeExact(member.id, -1000)} className="rounded-full bg-cream p-2" aria-label="Decrease"><Minus size={15} /></button><span>{formatRupeeInput(exact[member.id] || 0)}</span><button type="button" onClick={() => changeExact(member.id, 1000)} className="rounded-full bg-cream p-2" aria-label="Increase"><Plus size={15} /></button></div> : null}</div>; })}</div>
-      <p className="mt-4 text-sm text-ink/65">{split === "equal" ? amountPaise > 0 && selected.length ? formatPaise(equalShares[selected[0]] || 0) + " each · " + selected.length + " people" : "Select people to split with" : "Remaining " + formatPaise(exactValidation.remainingPaise)}</p>
-    </div>
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={fixed} onChange={(event) => setFixed(event.target.checked)} /> Fixed/prebooked cost</label>
-    {error ? <div role="alert" className="text-sm text-brick"><p>{error}</p>{detail ? <p className="mt-1 break-words text-xs text-ink/60">{detail}</p> : null}</div> : null}
-    <Button type="submit" className="w-full" loading={saving} disabled={split === "exact" && !exactValidation.ok}>Save expense</Button>
-  </form></Card></section></main>;
+  return (
+    <main className="min-h-screen bg-bg pb-10 text-ink">
+      <WaveHeader />
+      <section className="mx-auto max-w-md px-6 pb-8">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="-mt-3 mb-5 flex items-center gap-2 text-sm font-medium text-teal"
+        >
+          <ArrowLeft size={18} /> Expenses
+        </button>
+        <Card>
+          <h1 className="text-3xl font-semibold">Add expense</h1>
+          <form onSubmit={save} className="mt-6 space-y-5">
+            <Input
+              label="Amount (₹)"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              placeholder="0"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              className="text-3xl font-semibold"
+            />
+            <Input
+              label="Title"
+              placeholder="Guesthouse"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <label className="block text-sm font-medium">
+              Category
+              <select
+                value={category}
+                onChange={(event) => setCategory(event.target.value as Category)}
+                className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-3 py-3"
+              >
+                {categories.map((item) => (
+                  <option key={item} value={item}>
+                    {item[0].toUpperCase() + item.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Input
+              label="Date"
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+            <label className="block text-sm font-medium">
+              Paid by
+              <select
+                value={paidBy}
+                onChange={(event) => setPaidBy(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-3 py-3"
+              >
+                {members
+                  .filter((item) => !item.leftAt)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <div>
+              <div className="flex rounded-xl bg-cream p-1">
+                <button
+                  type="button"
+                  onClick={() => setSplit("equal")}
+                  className={
+                    split === "equal"
+                      ? "flex-1 rounded-lg bg-bg py-2 text-sm font-semibold text-teal"
+                      : "flex-1 py-2 text-sm text-ink/60"
+                  }
+                >
+                  Equal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSplit("exact")}
+                  className={
+                    split === "exact"
+                      ? "flex-1 rounded-lg bg-bg py-2 text-sm font-semibold text-teal"
+                      : "flex-1 py-2 text-sm text-ink/60"
+                  }
+                >
+                  Exact
+                </button>
+              </div>
+              <div className="mt-4 space-y-3">
+                {members.map((member) => {
+                  const isEligible = eligibleIds.has(member.id);
+                  const isSelected = selected.includes(member.id);
+                  const isForced = forced.includes(member.id);
+                  const joinedLater =
+                    asDate(member.joinedAt).getTime() >
+                    new Date(expenseTime(date)).getTime();
+
+                  return (
+                    <div
+                      key={member.id}
+                      className={
+                        isEligible || isForced
+                          ? "rounded-xl bg-white p-3"
+                          : "rounded-xl bg-ink/5 p-3 opacity-60"
+                      }
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          disabled={!isEligible && !isForced}
+                          onChange={() => toggleSelected(member.id)}
+                        />
+                        <span className="flex-1 text-sm font-medium">
+                          {member.name}
+                        </span>
+                        {isSelected ? (
+                          <span className="text-sm font-semibold">
+                            {formatRupeeInput(shares[member.id] || 0)}
+                          </span>
+                        ) : null}
+                      </div>
+                      {!isEligible && !isForced ? (
+                        <p className="mt-1 text-xs text-ink/55">
+                          {joinedLater
+                            ? "Joined Day " +
+                              dayNumber(trip.start_date, member.joinedAt)
+                            : "Left Day " +
+                              dayNumber(
+                                trip.start_date,
+                                member.leftAt || expenseTime(date)
+                              )}
+                        </p>
+                      ) : null}
+                      {!isEligible && admin ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleForced(member.id)}
+                          className="mt-2 text-xs font-semibold text-teal"
+                        >
+                          {isForced
+                            ? "Remove include anyway"
+                            : "Include anyway"}
+                        </button>
+                      ) : null}
+                      {isSelected && split === "exact" ? (
+                        <div className="mt-2 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => changeExact(member.id, -1000)}
+                            className="rounded-full bg-cream p-2"
+                            aria-label="Decrease"
+                          >
+                            <Minus size={15} />
+                          </button>
+                          <span>{formatRupeeInput(exact[member.id] || 0)}</span>
+                          <button
+                            type="button"
+                            onClick={() => changeExact(member.id, 1000)}
+                            className="rounded-full bg-cream p-2"
+                            aria-label="Increase"
+                          >
+                            <Plus size={15} />
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-sm text-ink/65">
+                {split === "equal"
+                  ? amountPaise > 0 && selected.length
+                    ? formatPaise(equalShares[selected[0]] || 0) +
+                      " each · " +
+                      selected.length +
+                      " people"
+                    : "Select people to split with"
+                  : "Remaining " +
+                    formatPaise(exactValidation.remainingPaise)}
+              </p>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={fixed}
+                onChange={(event) => setFixed(event.target.checked)}
+              />{" "}
+              Fixed/prebooked cost
+            </label>
+            {error ? (
+              <div role="alert" className="text-sm text-brick">
+                <p>{error}</p>
+                {detail ? (
+                  <p className="mt-1 break-words text-xs text-ink/60">
+                    {detail}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <Button
+              type="submit"
+              className="w-full"
+              loading={saving}
+              disabled={split === "exact" && !exactValidation.ok}
+            >
+              Save expense
+            </Button>
+          </form>
+        </Card>
+      </section>
+    </main>
+  );
 }
