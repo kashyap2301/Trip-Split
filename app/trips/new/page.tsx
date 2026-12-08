@@ -60,8 +60,8 @@ export default function NewTripPage() {
 
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <button type="button" onClick={() => router.back()} className="-mt-3 mb-6 flex items-center gap-2 text-sm font-medium text-teal">
           <ArrowLeft size={18} /> Back
         </button>
@@ -69,14 +69,41 @@ export default function NewTripPage() {
           <h1 className="text-3xl font-semibold tracking-tight">Create a trip</h1>
           <p className="mt-2 text-sm text-ink/65">Where are you headed?</p>
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-            <Input label="Trip name" placeholder="Udaipur weekend" value={name} onChange={(event) => setName(event.target.value)} />
-            <Input label="Origin" placeholder="Delhi" value={origin} onChange={(event) => setOrigin(event.target.value)} />
-            <Input label="Destination" placeholder="Udaipur" value={destination} onChange={(event) => setDestination(event.target.value)} />
+            <label className="block text-sm font-medium">
+              Trip name
+              <Input label="Trip name" placeholder="Udaipur weekend" value={name} onChange={(event) => setName(event.target.value)} />
+            </label>
+            <label className="block text-sm font-medium">
+              Origin
+              <Input label="Origin" placeholder="Delhi" value={origin} onChange={(event) => setOrigin(event.target.value)} />
+            </label>
+            <label className="block text-sm font-medium">
+              Destination
+              <Input label="Destination" placeholder="Udaipur" value={destination} onChange={(event) => setDestination(event.target.value)} />
+            </label>
             <div className="grid grid-cols-2 gap-4">
-              <Input label="Start date" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
-              <Input label="End date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              <label className="block text-sm font-medium">
+                Start date
+                <Input label="Start date" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              </label>
+              <label className="block text-sm font-medium">
+                End date
+                <Input label="End date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              </label>
             </div>
-            <Input label="Currency" value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} />
+            <label className="block text-sm font-medium">
+              Currency
+              <select
+                aria-label="Currency"
+                value={currency}
+                onChange={(event) => setCurrency(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-3 py-3 uppercase"
+              >
+                {["INR", "USD", "EUR", "GBP"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </label>
             {error ? (
               <div role="alert" className="text-sm text-brick">
                 <p>{error}</p>
