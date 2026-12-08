@@ -4,8 +4,8 @@ import { Mail, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
-import { Button, Input, Skeleton, WaveHeader } from "../../components";
-import { getSupabase } from "../../lib/supabase";
+import { Button, Input, Skeleton, WaveHeader } from "@/components";
+import { getSupabase } from "@/lib/supabase";
 
 function LoginForm() {
   const router = useRouter();
