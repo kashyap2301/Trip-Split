@@ -16,5 +16,5 @@ Rules:
 - Always import project files with the "@/..." alias, never long "../../.." relative paths. Verify every import path and export name exists before finishing.
 
 STATUS (update after each task):
-- Done: Task 11 — evaluator README and environment template audit
-- Next: Task 12.
+- Done: Task 12 — global layout, closed-trip state, and summary
+- Next: Task 13.
