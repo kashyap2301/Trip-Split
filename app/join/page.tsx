@@ -12,6 +12,7 @@ export default function JoinPage() {
   const router = useRouter();
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [error, setError] = useState("");
+  const [errorDetail, setErrorDetail] = useState("");
   const [loading, setLoading] = useState(false);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -43,6 +44,7 @@ export default function JoinPage() {
     }
 
     setError("");
+    setErrorDetail("");
     setLoading(true);
     const supabase = getSupabase();
     const { data, error: rpcError } = await supabase.rpc("join_trip_by_code", { p_code: joinedCode });
@@ -51,10 +53,12 @@ export default function JoinPage() {
     if (rpcError) {
       const message = rpcError.message.toLowerCase();
       setError(message.includes("closed") ? "That trip is closed." : "We couldn't find that trip.");
+      setErrorDetail(rpcError.message);
       return;
     }
     if (!data) {
       setError("We couldn't find that trip.");
+      setErrorDetail("The RPC returned no trip id.");
       return;
     }
     router.replace(`/trips/${data}`);
@@ -90,7 +94,7 @@ export default function JoinPage() {
                 />
               ))}
             </div>
-            {error ? <p role="alert" className="mt-5 text-sm text-brick">{error}</p> : null}
+            {error ? (\n              <div role="alert" className="mt-5 text-sm text-brick">\n                <p>{error}</p>\n                {errorDetail ? <p className="mt-1 break-words text-xs text-ink/60">{errorDetail}</p> : null}\n              </div>\n            ) : null}
             <Button type="submit" className="mt-7 w-full" loading={loading}>Join with code</Button>
           </form>
         </Card>
