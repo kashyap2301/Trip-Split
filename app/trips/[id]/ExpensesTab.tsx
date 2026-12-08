@@ -3,7 +3,7 @@
 import { BedDouble, Car, CircleDollarSign, Coffee, Gamepad2, MoreHorizontal, ShoppingBag, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Skeleton } from "@/components";
+import { Button, Card, Chip, Skeleton } from "@/components";
 import { formatPaise } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -34,6 +34,10 @@ function categoryIcon(category: string) {
   if (category === "activities") return Gamepad2;
   if (category === "shopping") return ShoppingBag;
   return category === "other" ? MoreHorizontal : CircleDollarSign;
+}
+
+function categoryLabel(category: string): string {
+  return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
 function errorText(error: unknown): string {
@@ -99,7 +103,7 @@ export function ExpensesTab({ tripId, tripStartDate, tripStatus, members }: Prop
   if (error) return <Card className="mt-7 text-center"><h2 className="font-semibold">Couldn't load expenses</h2><p className="mt-2 break-words text-sm text-ink/65">{error}</p><Button className="mt-5 w-full" onClick={() => window.location.reload()}>Try again</Button></Card>;
 
   return (
-    <section className="mt-7">
+    <section className="mt-7 pb-24">
       <div className="flex items-center justify-between"><h2 className="text-2xl font-semibold">Expenses</h2><p className="font-semibold text-teal">{formatPaise(total)} total</p></div>
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">{filters.map((item) => <button key={item.value} type="button" onClick={() => setFilter(item.value)} className={filter === item.value ? "shrink-0 rounded-full bg-teal px-3 py-2 text-xs font-semibold text-bg" : "shrink-0 rounded-full bg-cream px-3 py-2 text-xs text-ink/70"}>{item.label}</button>)}</div>
       {!visible.length ? <Card className="mt-5 text-center"><Coffee className="mx-auto text-sage" size={36} /><p className="mt-3 font-semibold">No expenses yet</p></Card> : (
@@ -108,7 +112,7 @@ export function ExpensesTab({ tripId, tripStartDate, tripStatus, members }: Prop
           const showDay = !previous || dayNumber(tripStartDate, previous.expense_at) !== dayNumber(tripStartDate, expense.expense_at);
           const Icon = categoryIcon(expense.category);
           const count = shares.filter((share) => share.expense_id === expense.id).length;
-          return <div key={expense.id}>{showDay ? <h3 className="mb-2 text-sm font-semibold text-ink/60">Day {dayNumber(tripStartDate, expense.expense_at)} <span className="ml-2">{dayLabel(expense.expense_at)}</span></h3> : null}<button type="button" className="w-full text-left" onClick={() => setSelected(expense)}><Card className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-teal"><Icon size={18} /></div><div className="min-w-0 flex-1"><p className="truncate font-semibold">{expense.title}</p><p className="mt-1 text-xs text-ink/60">Paid by {names.get(expense.paid_by) || "Traveller"} · split among {count}</p></div><p className="font-semibold">{formatPaise(Number(expense.amount_paise))}</p></Card></button></div>;
+          return <div key={expense.id}>{showDay ? <h3 className="mb-2 text-sm font-semibold text-ink/60">Day {dayNumber(tripStartDate, expense.expense_at)} <span className="ml-2">{dayLabel(expense.expense_at)}</span></h3> : null}<button type="button" className="w-full text-left" onClick={() => setSelected(expense)}><Card className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-teal"><Icon size={18} /></div><div className="min-w-0 flex-1"><p className="truncate font-semibold">{expense.title}</p><Chip className="mt-2 w-fit bg-cream text-[11px] text-ink/70">{categoryLabel(expense.category)}</Chip><p className="mt-1 text-xs text-ink/60">Paid by {names.get(expense.paid_by) || "Traveller"} · split among {count}</p></div><p className="font-semibold">{formatPaise(Number(expense.amount_paise))}</p></Card></button></div>;
         })}</div>
       )}
       {tripStatus === "active" ? <Link href={"/trips/" + tripId + "/expenses/new"} className="fixed bottom-6 right-5 z-20 rounded-full bg-tan px-5 py-3 text-sm font-semibold text-ink shadow-lg">+ Add expense</Link> : null}
