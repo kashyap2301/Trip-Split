@@ -3,7 +3,7 @@
 import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Button, Card, Chip, Input, Skeleton, WaveHeader } from "../../../../components";
+import { Button, Card, Input, Skeleton, WaveHeader } from "../../../../components";
 import { getCurrentUser } from "../../../../lib/auth";
 import { eligibleMembers, equalSplit, validateExactSplit, type Member } from "../../../../lib/logic";
 import { formatPaise, formatRupeeInput } from "../../../../lib/format";
