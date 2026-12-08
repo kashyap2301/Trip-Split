@@ -49,7 +49,7 @@ export default function InvitePage({ params }: InvitePageProps) {
   if (error) {
     return (
       <main className="min-h-screen bg-bg px-6 py-12 text-ink">
-        <Card className="mx-auto max-w-md text-center">
+        <Card className="mx-auto max-w-3xl text-center">
           <h1 className="text-2xl font-semibold">Unable to join</h1>
           <p className="mt-2 text-sm text-ink/65">{error}</p>\n          {errorDetail ? <p className="mt-1 break-words text-xs text-ink/55">{errorDetail}</p> : null}
           <Button className="mt-6 w-full" onClick={() => router.push("/join")}>Try again</Button>
@@ -60,8 +60,8 @@ export default function InvitePage({ params }: InvitePageProps) {
 
   return (
     <main className="min-h-screen bg-bg text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pt-8 text-center">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pt-8 text-center">
         <Skeleton className="mx-auto h-12 w-48" />
         <p className="mt-4 text-sm text-ink/65">Joining your trip…</p>
       </section>
