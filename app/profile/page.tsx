@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar, BottomTabBar, Button, Card, Skeleton, WaveHeader } from "@/components";
 import { getCurrentUser, signOut } from "@/lib/auth";
+import { displayName } from "@/lib/display";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -48,17 +49,17 @@ export default function ProfilePage() {
   if (loading || !user) {
     return (
       <main className="min-h-screen bg-bg p-6">
-        <Skeleton className="mx-auto mt-10 h-24 max-w-md" />
+        <Skeleton className="mx-auto mt-10 h-24 max-w-3xl" />
       </main>
     );
   }
 
-  const name = (user.user_metadata?.name as string | undefined) || user.email?.split("@")[0] || "traveller";
+  const name = displayName((user.user_metadata?.name as string | undefined) || user.email?.split("@")[0]);
 
   return (
     <main className="min-h-screen bg-bg pb-24 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <Card className="-mt-5">
           <div className="flex flex-col items-center text-center">
             <Avatar name={name} size="lg" />
