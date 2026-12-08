@@ -3,11 +3,11 @@
 import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Button, Card, Input, Skeleton, WaveHeader } from "../../../../components";
-import { getCurrentUser } from "../../../../lib/auth";
-import { eligibleMembers, equalSplit, validateExactSplit, type Member } from "../../../../lib/logic";
-import { formatPaise, formatRupeeInput } from "../../../../lib/format";
-import { getSupabase } from "../../../../lib/supabase";
+import { Button, Card, Input, Skeleton, WaveHeader } from "@/components";
+import { getCurrentUser } from "@/lib/auth";
+import { eligibleMembers, equalSplit, validateExactSplit, type Member } from "@/lib/logic";
+import { formatPaise, formatRupeeInput } from "@/lib/format";
+import { getSupabase } from "@/lib/supabase";
 
 type DbMember = Member & { userId: string; role: "admin" | "member"; name: string };
 type Trip = { id: string; name: string; start_date: string; status: "active" | "closed" };
