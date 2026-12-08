@@ -396,9 +396,11 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
           title="No route yet"
           description={origin + " to " + destination}
           action={
-            <Button loading={saving} onClick={() => void startRoute()}>
-              Start route from {origin} to {destination}
-            </Button>
+            tripStatus === "active" ? (
+              <Button loading={saving} onClick={() => void startRoute()}>
+                Start route from {origin} to {destination}
+              </Button>
+            ) : undefined
           }
         />
       ) : (
@@ -412,7 +414,7 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
                 {index < stops.length - 1 ? (
                   <div className="absolute left-5 top-12 h-[calc(100%-2rem)] w-px bg-teal/25" />
                 ) : null}
-                <button type="button" onClick={() => openEdit(stop)} className="relative w-full text-left">
+                <button type="button" onClick={() => { if (tripStatus === "active") openEdit(stop); }} className="relative w-full text-left">
                   <Card className="relative ml-1 border border-ink/10 pl-14 pr-3">
                     <span className="absolute left-3 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-sage/20 text-teal">
                       <MapPin size={16} />
@@ -433,32 +435,34 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
                           </p>
                         ) : null}
                       </div>
-                      <div className="flex flex-col gap-1">
-                        <button
-                          type="button"
-                          disabled={index === 0}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            void moveStop(stop, stop.position - 1);
-                          }}
-                          className="rounded p-1 text-teal disabled:opacity-25"
-                          aria-label="Move stop up"
-                        >
-                          <ChevronUp size={17} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={index === stops.length - 1}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            void moveStop(stop, stop.position + 1);
-                          }}
-                          className="rounded p-1 text-teal disabled:opacity-25"
-                          aria-label="Move stop down"
-                        >
-                          <ChevronDown size={17} />
-                        </button>
-                      </div>
+                      {tripStatus === "active" ? (
+                        <div className="flex flex-col gap-1">
+                          <button
+                            type="button"
+                            disabled={index === 0}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void moveStop(stop, stop.position - 1);
+                            }}
+                            className="rounded p-1 text-teal disabled:opacity-25"
+                            aria-label="Move stop up"
+                          >
+                            <ChevronUp size={17} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={index === stops.length - 1}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void moveStop(stop, stop.position + 1);
+                            }}
+                            className="rounded p-1 text-teal disabled:opacity-25"
+                            aria-label="Move stop down"
+                          >
+                            <ChevronDown size={17} />
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                     {durationLabel(stop.arrival, stop.departure) ? (
                       <Chip className="mt-3 bg-cream text-ink/70">
@@ -470,22 +474,31 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
                 </button>
                 {next ? (
                   <div className="ml-7 flex items-center gap-2 py-2">
-                    <button
-                      type="button"
-                      onClick={() => openMode(stop, next)}
-                      className="flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-xs font-semibold text-teal"
-                    >
-                      <ModeIcon size={14} />
-                      {option.label}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openAdd(stop.position)}
-                      className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-teal text-teal"
-                      aria-label={"Insert stop after " + stop.name}
-                    >
-                      <Plus size={16} />
-                    </button>
+                    {tripStatus === "active" ? (
+                      <button
+                        type="button"
+                        onClick={() => openMode(stop, next)}
+                        className="flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-xs font-semibold text-teal"
+                      >
+                        <ModeIcon size={14} />
+                        {option.label}
+                      </button>
+                    ) : (
+                      <span className="flex items-center gap-1 rounded-full bg-cream px-3 py-2 text-xs font-semibold text-teal">
+                        <ModeIcon size={14} />
+                        {option.label}
+                      </span>
+                    )}
+                    {tripStatus === "active" ? (
+                      <button
+                        type="button"
+                        onClick={() => openAdd(stop.position)}
+                        className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-teal text-teal"
+                        aria-label={"Insert stop after " + stop.name}
+                      >
+                        <Plus size={16} />
+                      </button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
