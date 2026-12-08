@@ -418,7 +418,8 @@ export default function TripSummaryPage() {
           <Card>
             <h2 className="text-xl font-semibold">Category breakdown</h2>
             {summary.categoryData.length ? (
-              <div className="mt-4 h-64">
+              <>
+                <div className="mt-4 h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -451,6 +452,7 @@ export default function TripSummaryPage() {
                   );
                 })}
               </ul>
+              </>
             ) : <p className="mt-4 text-sm text-ink/60">No expenses recorded.</p>}
           </Card>
 
