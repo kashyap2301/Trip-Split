@@ -5,9 +5,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -95,9 +95,11 @@ function errorMessage(error: unknown): string {
 }
 
 function dayNumber(startDate: string, value: string): number {
-  const start = new Date(startDate + "T00:00:00").getTime();
-  const date = new Date(value).getTime();
-  return Math.floor((date - start) / 86400000) + 1;
+  const start = new Date(startDate + "T00:00:00");
+  const date = new Date(value);
+  const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  const expenseDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.floor((expenseDay - startDay) / 86400000) + 1;
 }
 
 function buildSummary(
@@ -402,9 +404,9 @@ export default function TripSummaryPage() {
         </Card>
 
         <h2 className="mt-8 text-xl font-semibold">Per-person spend</h2>
-        <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {summary.personRows.map((row) => (
-            <Card key={row.id} className="min-w-40 shrink-0">
+            <Card key={row.id} className="min-w-0 overflow-visible">
               <p className="truncate font-semibold">{row.name}</p>
               <p className="mt-2 text-sm text-ink/60">Consumed</p>
               <p className="text-lg font-semibold text-teal">{formatPaise(row.consumedPaise)}</p>
@@ -419,14 +421,36 @@ export default function TripSummaryPage() {
               <div className="mt-4 h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={summary.categoryData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
+                    <Pie
+                      data={summary.categoryData}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={55}
+                      outerRadius={85}
+                      paddingAngle={summary.categoryData.length > 1 ? 2 : 0}
+                    >
                       {summary.categoryData.map((item, index) => <Cell key={item.name} fill={chartColors[index % chartColors.length]} />)}
                     </Pie>
                     <Tooltip formatter={(value) => formatPaise(Number(value))} />
-                    <Legend />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
+              <ul className="mt-2 space-y-2 text-sm">
+                {summary.categoryData.map((item, index) => {
+                  const percentage = summary.totalPaise > 0
+                    ? Math.round((item.value / summary.totalPaise) * 100)
+                    : 0;
+                  return (
+                    <li key={item.name} className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: chartColors[index % chartColors.length] }} />
+                        {item.name}
+                      </span>
+                      <span className="text-ink/65">{percentage}% · {formatPaise(item.value)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             ) : <p className="mt-4 text-sm text-ink/60">No expenses recorded.</p>}
           </Card>
 
@@ -434,36 +458,44 @@ export default function TripSummaryPage() {
             <h2 className="text-xl font-semibold">Day-wise spending</h2>
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={summary.dayData}>
+                <BarChart data={summary.dayData} margin={{ top: 24, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#d7cbb7" />
                   <XAxis dataKey="name" />
-                  <YAxis tickFormatter={(value: number) => "₹" + Math.round(value / 100)} />
-                  <Tooltip formatter={(value: number) => formatPaise(value)} />
-                  <Bar dataKey="amount" fill="#3F6B6B" radius={[5, 5, 0, 0]} />
+                  <YAxis
+                    domain={[0, Math.max(1, ...summary.dayData.map((item) => item.amount))]}
+                    allowDecimals={false}
+                    tickFormatter={(value: number) => "₹" + Math.round(value / 100)}
+                  />
+                  <Tooltip formatter={(value) => formatPaise(Number(value))} />
+                  <Bar dataKey="amount" fill="#3F6B6B" radius={[5, 5, 0, 0]}>
+                    <LabelList dataKey="amount" position="top" formatter={(value) => formatPaise(Number(value))} />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Card>
         </div>
 
-        <Card className="mt-8 overflow-x-auto">
-          <h2 className="text-xl font-semibold">Paid vs Consumed</h2>
-          <table className="mt-4 w-full min-w-[520px] text-left text-sm">
-            <thead className="border-b border-ink/10 text-ink/55">
-              <tr><th className="pb-3 pr-4 font-medium">Person</th><th className="pb-3 pr-4 font-medium">Paid</th><th className="pb-3 pr-4 font-medium">Consumed</th><th className="pb-3 font-medium">Difference</th></tr>
-            </thead>
-            <tbody>
-              {summary.personRows.map((row) => (
-                <tr key={row.id} className="border-b border-ink/5 last:border-0">
-                  <td className="py-3 pr-4 font-medium">{row.name}</td>
-                  <td className="py-3 pr-4">{formatPaise(row.paidPaise)}</td>
-                  <td className="py-3 pr-4">{formatPaise(row.consumedPaise)}</td>
-                  <td className={row.differencePaise >= 0 ? "py-3 text-teal" : "py-3 text-brick"}>{formatPaise(row.differencePaise)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+        <div className="mt-8 overflow-x-auto">
+          <Card className="min-w-[520px]">
+            <h2 className="text-xl font-semibold">Paid vs Consumed</h2>
+            <table className="mt-4 w-full text-left text-sm">
+              <thead className="border-b border-ink/10 text-ink/55">
+                <tr><th className="pb-3 pr-4 font-medium">Person</th><th className="pb-3 pr-4 font-medium">Paid</th><th className="pb-3 pr-4 font-medium">Consumed</th><th className="pb-3 font-medium">Net</th></tr>
+              </thead>
+              <tbody>
+                {summary.personRows.map((row) => (
+                  <tr key={row.id} className="border-b border-ink/5 last:border-0">
+                    <td className="py-3 pr-4 font-medium">{row.name}</td>
+                    <td className="py-3 pr-4">{formatPaise(row.paidPaise)}</td>
+                    <td className="py-3 pr-4">{formatPaise(row.consumedPaise)}</td>
+                    <td className={row.differencePaise >= 0 ? "py-3 text-teal" : "py-3 text-brick"}>{formatPaise(row.differencePaise)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </div>
 
         <Card className="mt-8">
           <h2 className="text-xl font-semibold">Settlement plan</h2>
