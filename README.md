@@ -8,12 +8,12 @@ The app keeps the trip route, members, expenses, eligibility rules, balances, an
 
 ## Live demo
 
-- URL: {LIVE_URL}
+- URL: https://trip-split-sand.vercel.app
 
 ### Demo login
 
 - Email: `demo@tripsplit.app`
-- Password: `{DEMO_PASSWORD}`
+- Password: `DemoPass123`
 - Demo trip: **Udaipur Weekend**
 - Join code: `RJ4K9X`
 - Closed demo copy: **Udaipur Weekend — Closed**
