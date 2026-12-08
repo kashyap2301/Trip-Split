@@ -257,7 +257,7 @@ function TripPageContent() {
     setClosingTrip(false);
 
     if (rpcError) {
-      setNotice(rpcError.message);
+      setNotice("Couldn't complete that action.\n" + rpcError.message);
       return;
     }
 
