@@ -4,8 +4,8 @@ import type { User } from "@supabase/supabase-js";
 import { Mail, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Avatar, BottomTabBar, Button, Card, Skeleton, WaveHeader } from "../../components";
-import { getCurrentUser, signOut } from "../../lib/auth";
+import { Avatar, BottomTabBar, Button, Card, Skeleton, WaveHeader } from "@/components";
+import { getCurrentUser, signOut } from "@/lib/auth";
 
 export default function ProfilePage() {
   const router = useRouter();
