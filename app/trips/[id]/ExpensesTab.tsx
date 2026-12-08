@@ -3,9 +3,9 @@
 import { BedDouble, Car, CircleDollarSign, Coffee, Gamepad2, MoreHorizontal, ShoppingBag, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Skeleton } from "../../../components";
-import { formatPaise } from "../../../lib/format";
-import { getSupabase } from "../../../lib/supabase";
+import { Button, Card, Skeleton } from "@/components";
+import { formatPaise } from "@/lib/format";
+import { getSupabase } from "@/lib/supabase";
 
 type Member = { id: string; name: string };
 type Props = { tripId: string; tripStartDate: string; tripStatus: "active" | "closed"; members: Member[] };
