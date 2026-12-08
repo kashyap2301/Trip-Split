@@ -15,6 +15,7 @@ export default function NewTripPage() {
   const [endDate, setEndDate] = useState("");
   const [currency, setCurrency] = useState("INR");
   const [error, setError] = useState("");
+  const [errorDetail, setErrorDetail] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,6 +30,7 @@ export default function NewTripPage() {
     }
 
     setError("");
+    setErrorDetail("");
     setLoading(true);
     const supabase = getSupabase();
     const { data, error: rpcError } = await supabase.rpc("create_trip", {
@@ -43,12 +45,14 @@ export default function NewTripPage() {
 
     if (rpcError) {
       setError("We couldn't create that trip. Please try again.");
+      setErrorDetail(rpcError.message);
       return;
     }
 
     const trip = Array.isArray(data) ? data[0] : data;
     if (!trip?.id) {
       setError("Trip created, but its page could not be opened.");
+      setErrorDetail("The RPC returned no trip id.");
       return;
     }
     router.replace(`/trips/${trip.id}`);
@@ -73,7 +77,7 @@ export default function NewTripPage() {
               <Input label="End date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
             </div>
             <Input label="Currency" value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} />
-            {error ? <p role="alert" className="text-sm text-brick">{error}</p> : null}
+            {error ? (\n              <div role="alert" className="text-sm text-brick">\n                <p>{error}</p>\n                {errorDetail ? <p className="mt-1 break-words text-xs text-ink/60">{errorDetail}</p> : null}\n              </div>\n            ) : null}
             <Button type="submit" className="w-full" loading={loading}>Create trip</Button>
           </form>
         </Card>
