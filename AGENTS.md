@@ -16,5 +16,5 @@ Rules:
 - Always import project files with the "@/..." alias, never long "../../.." relative paths. Verify every import path and export name exists before finishing.
 
 STATUS (update after each task):
-- Done: logo and app icon replacement
+- Done: logo path and header sizing fix
 - Next: Task 14.
