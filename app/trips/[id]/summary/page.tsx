@@ -470,7 +470,7 @@ export default function TripSummaryPage() {
                   />
                   <Tooltip formatter={(value) => formatPaise(Number(value))} />
                   <Bar dataKey="amount" fill="#3F6B6B" radius={[5, 5, 0, 0]}>
-                    <LabelList dataKey="amount" position="top" formatter={(value) => formatPaise(Number(value))} />
+                    <LabelList dataKey="amount" position="top" formatter={(value: number | string) => formatPaise(Number(value))} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
