@@ -72,6 +72,9 @@ export default function JoinPage() {
           <ArrowLeft size={18} /> Back
         </button>
         <Card>
+          <div className="mb-6 flex justify-center">
+            <img src="/logo.png" alt="Trip split" className="h-[72px] w-auto object-contain" />
+          </div>
           <h1 className="text-3xl font-semibold tracking-tight">Join a trip</h1>
           <p className="mt-2 text-sm text-ink/65">Enter the 6-character code shared by your trip admin.</p>
           <form onSubmit={handleSubmit} className="mt-8">

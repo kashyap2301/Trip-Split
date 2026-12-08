@@ -1,5 +1,3 @@
-import { MapPin } from "lucide-react";
-
 type WaveHeaderProps = {
   compact?: boolean;
 };
@@ -15,11 +13,10 @@ export function WaveHeader({ compact = false }: WaveHeaderProps) {
       <div className="relative z-10 mx-auto flex max-w-3xl items-center gap-3">
         <div
           className={[
-            "flex items-center justify-center rounded-full bg-sage text-bg shadow-sm",
-            compact ? "h-10 w-10" : "h-11 w-11"
+            "flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-cream p-[6px] shadow-sm"
           ].join(" ")}
         >
-          <MapPin size={compact ? 21 : 23} strokeWidth={2.5} />
+          <img src="/logo.png" alt="" className="h-9 w-9 object-contain" />
         </div>
         <span className={compact ? "text-xl font-semibold tracking-tight" : "text-2xl font-semibold tracking-tight"}>
           Trip split

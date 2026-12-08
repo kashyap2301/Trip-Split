@@ -67,6 +67,9 @@ function LoginForm() {
       <WaveHeader />
       <section className="mx-auto w-full max-w-md px-6 pb-12">
         <div className="-mt-5 rounded-2xl bg-bg px-1 pt-2">
+          <div className="mb-6 flex justify-center">
+            <img src="/logo.png" alt="Trip split" className="h-[72px] w-auto object-contain" />
+          </div>
           <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
           <p className="mt-2 text-sm text-ink/65">Split the trip, keep the memories.</p>
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">

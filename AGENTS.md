@@ -16,5 +16,5 @@ Rules:
 - Always import project files with the "@/..." alias, never long "../../.." relative paths. Verify every import path and export name exists before finishing.
 
 STATUS (update after each task):
-- Done: UI polish pass — summary chart, layout, forms, and display formatting
-- Next: Task 13.
+- Done: logo and app icon replacement
+- Next: Task 14.
