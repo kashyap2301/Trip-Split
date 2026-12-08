@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Card, Skeleton, WaveHeader } from "../../../components";
-import { getCurrentUser } from "../../../lib/auth";
-import { getSupabase } from "../../../lib/supabase";
+import { Button, Card, Skeleton, WaveHeader } from "@/components";
+import { getCurrentUser } from "@/lib/auth";
+import { getSupabase } from "@/lib/supabase";
 
 type InvitePageProps = {
   params: { code: string };
