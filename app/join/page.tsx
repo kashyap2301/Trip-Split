@@ -94,7 +94,12 @@ export default function JoinPage() {
                 />
               ))}
             </div>
-            {error ? (\n              <div role="alert" className="mt-5 text-sm text-brick">\n                <p>{error}</p>\n                {errorDetail ? <p className="mt-1 break-words text-xs text-ink/60">{errorDetail}</p> : null}\n              </div>\n            ) : null}
+            {error ? (
+              <div role="alert" className="mt-5 text-sm text-brick">
+                <p>{error}</p>
+                {errorDetail ? <p className="mt-1 break-words text-xs text-ink/60">{errorDetail}</p> : null}
+              </div>
+            ) : null}
             <Button type="submit" className="mt-7 w-full" loading={loading}>Join with code</Button>
           </form>
         </Card>
