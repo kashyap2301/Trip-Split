@@ -240,7 +240,7 @@ function TripPageContent() {
     setMarkingLeft(false);
 
     if (rpcError) {
-      setNotice(rpcError.message);
+      setNotice("Couldn't complete that action.\n" + rpcError.message);
       return;
     }
 
@@ -330,7 +330,7 @@ function TripPageContent() {
               <button type="button" onClick={() => void handleShare()} className="rounded-lg p-2 text-teal" aria-label="Share link"><Share2 size={19} /></button>
             </div>
           </div>
-          {notice ? <p className="mt-3 break-words text-sm text-ink/65">{notice}</p> : null}
+          {notice ? <p className="mt-3 whitespace-pre-line break-words text-sm text-ink/65">{notice}</p> : null}
         </Card>
 
         <nav className="mt-7 grid grid-cols-4 border-b border-ink/15">
