@@ -66,8 +66,8 @@ export default function JoinPage() {
 
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <button type="button" onClick={() => router.back()} className="-mt-3 mb-6 flex items-center gap-2 text-sm font-medium text-teal">
           <ArrowLeft size={18} /> Back
         </button>
