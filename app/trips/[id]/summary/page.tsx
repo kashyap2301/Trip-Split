@@ -421,7 +421,7 @@ export default function TripSummaryPage() {
                     <Pie data={summary.categoryData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
                       {summary.categoryData.map((item, index) => <Cell key={item.name} fill={chartColors[index % chartColors.length]} />)}
                     </Pie>
-                    <Tooltip formatter={(value: number) => formatPaise(value)} />
+                    <Tooltip formatter={(value) => formatPaise(Number(value))} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
