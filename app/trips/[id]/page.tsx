@@ -348,7 +348,28 @@ function TripPageContent() {
           ))}
         </nav>
 
-        {activeTab === "members" ? (
+        {activeTab === "route" ? (
+          <RouteTab
+            tripId={trip.id}
+            origin={trip.origin}
+            destination={trip.destination}
+            startDate={trip.start_date}
+            endDate={trip.end_date}
+            tripStatus={trip.status}
+          />
+        ) : activeTab === "expenses" ? (
+          <ExpensesTab
+            tripId={trip.id}
+            tripStartDate={trip.start_date}
+            tripStatus={trip.status}
+            members={members.map((member) => ({ id: member.id, name: member.name }))}
+          />
+        ) : activeTab === "balances" ? (
+          <BalancesTab
+            tripId={trip.id}
+            members={members.map((member) => ({ id: member.id, name: member.name }))}
+          />
+        ) : (
           <section className="mt-7">
             <div className="flex items-end justify-between">
               <div>
@@ -411,24 +432,7 @@ function TripPageContent() {
               </Card>
             ) : null}
           </section>
-        ) : activeTab === "expenses" ? (
-          <ExpensesTab tripId={trip.id} tripStartDate={trip.start_date} tripStatus={trip.status} members={members.map((member) => ({ id: member.id, name: member.name }))} />
-        ) : activeTab === "balances" ? (
-          <BalancesTab tripId={trip.id} members={members.map((member) => ({ id: member.id, name: member.name }))} />
-        ) : activeTab === "route" ? (
-          <RouteTab
-            tripId={trip.id}
-            origin={trip.origin}
-            destination={trip.destination}
-            startDate={trip.start_date}
-            endDate={trip.end_date}
-            tripStatus={trip.status}
-          />
-        ) : (
-          <Card className="mt-8 text-center">
-            <p className="text-sm text-ink/60">{activeTab[0].toUpperCase() + activeTab.slice(1)} is coming next.</p>
-          </Card>
-        )}
+        )}}
       </section>
 
       {selectedMember ? (
