@@ -9,6 +9,7 @@ import { Avatar, BottomTabBar, Button, Card, Chip, EmptyState, Skeleton, WaveHea
 import { getCurrentUser } from "../lib/auth";
 import { getSupabase } from "../lib/supabase";
 import { formatTripDates, type TripMemberProfile, type TripRecord } from "../lib/trips";
+import { displayName } from "@/lib/display";
 
 type TripRow = {
   trip_id: string;
@@ -89,7 +90,7 @@ export default function HomePage() {
           );
           memberRows = rawMembers.map((member) => ({
             ...member,
-            name: profileNames.get(member.user_id) || "Traveller"
+            name: displayName(profileNames.get(member.user_id))
           }));
         }
 
@@ -98,7 +99,7 @@ export default function HomePage() {
           ...trip,
           members: memberRows
             .filter((member) => member.trip_id === trip.id)
-            .map((member) => ({ id: member.user_id, name: member.name }))
+            .map((member) => ({ id: member.user_id, name: displayName(member.name) }))
         })));
         setLoading(false);
       } catch (loadError) {
@@ -119,7 +120,7 @@ export default function HomePage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-bg p-6">
-        <div className="mx-auto max-w-md space-y-4">
+        <div className="mx-auto max-w-3xl space-y-4">
           <Skeleton className="h-10 w-48" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
@@ -131,8 +132,8 @@ export default function HomePage() {
   if (error) {
     return (
       <main className="min-h-screen bg-bg pb-24 text-ink">
-        <WaveHeader />
-        <section className="mx-auto max-w-md px-6 pb-8">
+        <WaveHeader compact />
+        <section className="mx-auto max-w-3xl px-6 pb-8">
           <Card className="-mt-5 text-center">
             <h1 className="text-xl font-semibold">Couldn&apos;t load your trips</h1>
             <p className="mt-2 break-words text-sm text-ink/65">{error}</p>
@@ -148,12 +149,12 @@ export default function HomePage() {
 
   if (!user) return null;
 
-  const name = (user.user_metadata?.name as string | undefined) || user.email?.split("@")[0] || "traveller";
+  const name = displayName((user.user_metadata?.name as string | undefined) || user.email?.split("@")[0]);
 
   return (
     <main className="min-h-screen bg-bg pb-24 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <div className="-mt-5">
           <p className="text-sm text-ink/60">Good to see you</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Hi, {name}</h1>
@@ -187,12 +188,12 @@ export default function HomePage() {
               <Link key={trip.id} href={`/trips/${trip.id}`} className="block">
                 <Card className="transition-shadow hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-semibold">{trip.name}</h3>
+                    <h3 className="text-lg font-semibold">{displayName(trip.name)}</h3>
                     <Chip className={trip.status === "active" ? "bg-sage/20 text-teal" : "bg-ink/10 text-ink/60"}>
                       {trip.status === "active" ? "Active" : "Closed"}
                     </Chip>
                   </div>
-                  <p className="mt-2 text-sm text-ink/65">{trip.origin} → {trip.destination}</p>
+                  <p className="mt-2 text-sm text-ink/65">{displayName(trip.origin)} → {displayName(trip.destination)}</p>
                   <p className="mt-1 text-sm text-ink/55">{formatTripDates(trip.start_date, trip.end_date)}</p>
                   <div className="mt-5 flex items-end justify-between gap-3">
                     <div className="flex -space-x-2">
