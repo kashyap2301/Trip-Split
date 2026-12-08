@@ -24,6 +24,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase";
 import { formatTripDates } from "@/lib/trips";
+import { displayName } from "@/lib/display";
 import { BalancesTab } from "./BalancesTab";
 import { ExpensesTab } from "./ExpensesTab";
 import { RouteTab } from "@/app/trips/[id]/RouteTab";
@@ -170,7 +171,7 @@ function TripPageContent() {
         setTrip(tripData as TripDetails);
         setMembers(rawMembers.map((member) => ({
           ...member,
-          name: names.get(member.user_id) || "Traveller"
+          name: displayName(names.get(member.user_id))
         })));
         setLoading(false);
       } catch (loadError) {
@@ -271,7 +272,7 @@ function TripPageContent() {
   if (loading) {
     return (
       <main className="min-h-screen bg-bg p-6">
-        <div className="mx-auto max-w-md space-y-4">
+        <div className="mx-auto max-w-3xl space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-36 w-full" />
           <Skeleton className="h-12 w-full" />
@@ -283,7 +284,7 @@ function TripPageContent() {
   if (error || !trip || !user) {
     return (
       <main className="min-h-screen bg-bg px-6 py-12 text-ink">
-        <Card className="mx-auto max-w-md text-center">
+        <Card className="mx-auto max-w-3xl text-center">
           <h1 className="text-xl font-semibold">Trip unavailable</h1>
           <p className="mt-2 break-words text-sm text-ink/65">{error || "We couldn't load this trip."}</p>
           <Button className="mt-6 w-full" onClick={() => setRefreshKey((value) => value + 1)}>
@@ -301,8 +302,8 @@ function TripPageContent() {
 
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <button type="button" onClick={() => router.push("/")} className="-mt-3 mb-5 flex items-center gap-2 text-sm font-medium text-teal">
           <ArrowLeft size={18} /> My Trips
         </button>
@@ -310,14 +311,14 @@ function TripPageContent() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-ink/60">{formatTripDates(trip.start_date, trip.end_date)}</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight">{trip.name}</h1>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight">{displayName(trip.name)}</h1>
           </div>
           {trip.status === "closed" ? <Chip className="bg-ink/10 text-ink/65">Closed</Chip> : null}
         </div>
 
         <div className="mt-4 flex items-center gap-3">
           <div className="flex -space-x-2">
-            {activeMembers.slice(0, 5).map((member) => <Avatar key={member.id} name={member.name} size="sm" />)}
+            {activeMembers.slice(0, 5).map((member) => <Avatar key={member.id} name={displayName(member.name)} size="sm" />)}
           </div>
           <span className="text-sm text-ink/60">{members.length} members</span>
         </div>
@@ -460,7 +461,7 @@ function TripPageContent() {
           <div className="w-full rounded-t-3xl bg-bg px-6 pb-8 pt-5">
             <div className="mx-auto mb-5 h-1 w-12 rounded-full bg-ink/20" />
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Mark {selectedMember.name} as left</h2>
+              <h2 className="text-xl font-semibold">Mark {displayName(selectedMember.name)} as left</h2>
               <button type="button" onClick={() => setSelectedMember(null)} aria-label="Close"><X size={21} /></button>
             </div>
             <form onSubmit={handleMarkLeft} className="mt-6 space-y-5">
@@ -501,7 +502,7 @@ function TripPageContent() {
 
 export default function TripPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-bg p-6"><Skeleton className="mx-auto mt-10 h-48 max-w-md" /></main>}>
+    <Suspense fallback={<main className="min-h-screen bg-bg p-6"><Skeleton className="mx-auto mt-10 h-48 max-w-3xl" /></main>}>
       <TripPageContent />
     </Suspense>
   );
