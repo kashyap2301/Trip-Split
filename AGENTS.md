@@ -16,5 +16,5 @@ Rules:
 - Always import project files with the "@/..." alias, never long "../../.." relative paths. Verify every import path and export name exists before finishing.
 
 STATUS (update after each task):
-- Done: Task 7+8 — expenses, add expense, and balances
-- Next: Task 9.
+- Done: Task 10 — route itinerary tab
+- Next: Task 11.
