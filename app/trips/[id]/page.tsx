@@ -20,10 +20,10 @@ import {
   Input,
   Skeleton,
   WaveHeader
-} from "../../../components";
-import { getCurrentUser } from "../../../lib/auth";
-import { getSupabase } from "../../../lib/supabase";
-import { formatTripDates } from "../../../lib/trips";
+} from "@/components";
+import { getCurrentUser } from "@/lib/auth";
+import { getSupabase } from "@/lib/supabase";
+import { formatTripDates } from "@/lib/trips";
 import { BalancesTab } from "./BalancesTab";
 import { ExpensesTab } from "./ExpensesTab";
 
