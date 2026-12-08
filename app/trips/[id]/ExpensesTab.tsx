@@ -3,7 +3,7 @@
 import { BedDouble, Car, CircleDollarSign, Coffee, Gamepad2, MoreHorizontal, ShoppingBag, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Chip, Skeleton } from "../../../components";
+import { Button, Card, Skeleton } from "../../../components";
 import { formatPaise } from "../../../lib/format";
 import { getSupabase } from "../../../lib/supabase";
 
