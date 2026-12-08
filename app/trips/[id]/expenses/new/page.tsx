@@ -144,14 +144,14 @@ export default function AddExpensePage() {
     router.replace("/trips/" + trip.id + "?tab=expenses");
   }
 
-  if (loading) return <main className="min-h-screen bg-bg p-6"><Skeleton className="mx-auto mt-10 h-64 max-w-md" /></main>;
-  if (error && !trip) return <main className="min-h-screen bg-bg px-6 py-12 text-ink"><Card className="mx-auto max-w-md text-center"><h1 className="text-xl font-semibold">Unable to add expense</h1><p className="mt-2 break-words text-sm text-ink/65">{error}</p><Button className="mt-6 w-full" onClick={() => window.location.reload()}>Try again</Button></Card></main>;
+  if (loading) return <main className="min-h-screen bg-bg p-6"><Skeleton className="mx-auto mt-10 h-64 max-w-3xl" /></main>;
+  if (error && !trip) return <main className="min-h-screen bg-bg px-6 py-12 text-ink"><Card className="mx-auto max-w-3xl text-center"><h1 className="text-xl font-semibold">Unable to add expense</h1><p className="mt-2 break-words text-sm text-ink/65">{error}</p><Button className="mt-6 w-full" onClick={() => window.location.reload()}>Try again</Button></Card></main>;
   if (!trip) return null;
 
   return (
     <main className="min-h-screen bg-bg pb-10 text-ink">
-      <WaveHeader />
-      <section className="mx-auto max-w-md px-6 pb-8">
+      <WaveHeader compact />
+      <section className="mx-auto max-w-3xl px-6 pb-8">
         <button
           type="button"
           onClick={() => router.back()}
