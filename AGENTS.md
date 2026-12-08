@@ -16,5 +16,5 @@ Rules:
 - Always import project files with the "@/..." alias, never long "../../.." relative paths. Verify every import path and export name exists before finishing.
 
 STATUS (update after each task):
-- Done: logo path and header sizing fix
-- Next: Task 14.
+- Done: UI polish pass — summary chart, layout, forms, and display formatting
+- Next: Task 13.
