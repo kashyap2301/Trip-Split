@@ -15,5 +15,5 @@ Rules:
 - Reply with a short summary, not full file contents.
 
 STATUS (update after each task):
-- Done: Task 7 — RPC parameter audit and error details
-- Next: Task 8.
+- Done: Task 7+8 — expenses, add expense, and balances
+- Next: Task 9.
