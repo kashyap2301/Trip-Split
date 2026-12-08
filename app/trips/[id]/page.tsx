@@ -432,7 +432,7 @@ function TripPageContent() {
               </Card>
             ) : null}
           </section>
-        )}}
+        )}
       </section>
 
       {selectedMember ? (
