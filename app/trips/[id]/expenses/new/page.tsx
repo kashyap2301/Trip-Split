@@ -103,8 +103,9 @@ export default function AddExpensePage() {
   }, [date, members]);
 
   const equalShares = amountPaise > 0 && selected.length > 0 ? equalSplit(amountPaise, selected) : {};
-  const exactValidation = validateExactSplit(amountPaise, exact);
-  const shares = split === "equal" ? equalShares : exact;
+  const selectedExact = Object.fromEntries(selected.map((id) => [id, exact[id] || 0]));
+  const exactValidation = validateExactSplit(amountPaise, selectedExact);
+  const shares = split === "equal" ? equalShares : selectedExact;
 
   function toggleSelected(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
