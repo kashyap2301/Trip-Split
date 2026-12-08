@@ -87,6 +87,10 @@ function toIso(date: string, time: string): string | null {
   return date && time ? new Date(date + "T" + time).toISOString() : null;
 }
 
+function isOutsideTrip(date: string, startDate: string, endDate: string): boolean {
+  return Boolean(date) && (date < startDate || date > endDate);
+}
+
 function dateTimeLabel(value: string | null): string {
   if (!value) return "Not set";
   return new Intl.DateTimeFormat("en-IN", {
@@ -146,6 +150,9 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
   const [modeDestination, setModeDestination] = useState("");
   const [selectedMode, setSelectedMode] = useState<Mode>("car");
   const [saving, setSaving] = useState(false);
+  const dateWarning =
+    isOutsideTrip(draft.arrivalDate, startDate, endDate) ||
+    isOutsideTrip(draft.departureDate, startDate, endDate);
 
   useEffect(() => {
     let mounted = true;
@@ -527,8 +534,8 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
       ) : null}
 
       {sheet ? (
-        <div className="fixed inset-0 z-30 flex items-end bg-ink/30">
-          <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-bg px-6 pb-8 pt-5">
+        <div className="fixed inset-0 z-30 flex items-end bg-ink/30 md:items-center md:justify-center md:px-6">
+          <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-bg px-6 pb-8 pt-5 md:max-w-[520px] md:rounded-3xl md:py-6">
             <div className="mx-auto mb-5 h-1 w-12 rounded-full bg-ink/20" />
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">{sheet === "edit" ? "Edit stop" : "Add stop"}</h2>
@@ -573,6 +580,11 @@ export function RouteTab({ tripId, origin, destination, startDate, endDate, trip
                 <Chip className="bg-cream text-ink/70">
                   Duration of stay: {durationLabel(toIso(draft.arrivalDate, draft.arrivalTime), toIso(draft.departureDate, draft.departureTime))}
                 </Chip>
+              ) : null}
+              {dateWarning ? (
+                <p className="text-sm text-brick">
+                  This stop is outside the trip dates ({startDate} to {endDate}).
+                </p>
               ) : null}
               <label className="block">
                 <span className="sr-only">Notes</span>
