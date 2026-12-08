@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card } from "../components";
+import { Button, Card } from "@/components";
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
