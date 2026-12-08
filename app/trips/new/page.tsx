@@ -3,8 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { Button, Card, Input, WaveHeader } from "../../../components";
-import { getSupabase } from "../../../lib/supabase";
+import { Button, Card, Input, WaveHeader } from "@/components";
+import { getSupabase } from "@/lib/supabase";
 
 export default function NewTripPage() {
   const router = useRouter();
