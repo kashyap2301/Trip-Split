@@ -265,7 +265,7 @@ function TripPageContent() {
     }
 
     setCloseDialog(false);
-    setRefreshKey((value) => value + 1);
+    router.replace(`/trips/${trip.id}/summary`);
   }
 
   if (loading) {
@@ -335,6 +335,26 @@ function TripPageContent() {
           </div>
           {notice ? <p className="mt-3 whitespace-pre-line break-words text-sm text-ink/65">{notice}</p> : null}
         </Card>
+
+        {trip.status === "closed" ? (
+          <Card className="mt-5 border border-teal/20 bg-cream/60">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal text-bg">
+                <LockKeyhole size={19} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold">This trip has ended</h2>
+                <p className="mt-1 text-sm text-ink/65">Expenses are locked. View the summary to settle up.</p>
+                <Link
+                  href={`/trips/${trip.id}/summary`}
+                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-tan px-4 text-sm font-semibold text-ink"
+                >
+                  View summary
+                </Link>
+              </div>
+            </div>
+          </Card>
+        ) : null}
 
         <nav className="mt-7 grid grid-cols-4 border-b border-ink/15">
           {(["route", "expenses", "balances", "members"] as const).map((tab) => (
