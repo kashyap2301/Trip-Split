@@ -372,8 +372,8 @@ function TripPageContent() {
         {activeTab === "route" ? (
           <RouteTab
             tripId={trip.id}
-            origin={trip.origin}
-            destination={trip.destination}
+            origin={displayName(trip.origin)}
+            destination={displayName(trip.destination)}
             startDate={trip.start_date}
             endDate={trip.end_date}
             tripStatus={trip.status}
@@ -383,7 +383,7 @@ function TripPageContent() {
             tripId={trip.id}
             tripStartDate={trip.start_date}
             tripStatus={trip.status}
-            members={members.map((member) => ({ id: member.id, name: member.name }))}
+            members={members.map((member) => ({ id: member.id, name: displayName(member.name) }))}
           />
         ) : activeTab === "balances" ? (
           <BalancesTab
