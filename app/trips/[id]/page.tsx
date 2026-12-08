@@ -24,6 +24,8 @@ import {
 import { getCurrentUser } from "../../../lib/auth";
 import { getSupabase } from "../../../lib/supabase";
 import { formatTripDates } from "../../../lib/trips";
+import { BalancesTab } from "./BalancesTab";
+import { ExpensesTab } from "./ExpensesTab";
 
 type Tab = "route" | "expenses" | "balances" | "members";
 
@@ -408,6 +410,10 @@ function TripPageContent() {
               </Card>
             ) : null}
           </section>
+        ) : activeTab === "expenses" ? (
+          <ExpensesTab tripId={trip.id} tripStartDate={trip.start_date} tripStatus={trip.status} members={members.map((member) => ({ id: member.id, name: member.name }))} />
+        ) : activeTab === "balances" ? (
+          <BalancesTab tripId={trip.id} members={members.map((member) => ({ id: member.id, name: member.name }))} />
         ) : (
           <Card className="mt-8 text-center">
             <p className="text-sm text-ink/60">{activeTab[0].toUpperCase() + activeTab.slice(1)} is coming next.</p>
