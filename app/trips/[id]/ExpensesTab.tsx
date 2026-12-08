@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Card, Chip, Skeleton } from "@/components";
 import { formatPaise } from "@/lib/format";
+import { displayName } from "@/lib/display";
 import { getSupabase } from "@/lib/supabase";
 
 type Member = { id: string; name: string };
@@ -97,7 +98,7 @@ export function ExpensesTab({ tripId, tripStartDate, tripStatus, members }: Prop
 
   const visible = useMemo(() => filter === "all" ? expenses : expenses.filter((item) => item.category === filter), [expenses, filter]);
   const total = expenses.reduce((sum, item) => sum + Number(item.amount_paise), 0);
-  const names = new Map(members.map((member) => [member.id, member.name]));
+  const names = new Map(members.map((member) => [member.id, displayName(member.name)]));
 
   if (loading) return <div className="mt-7 space-y-3"><Skeleton className="h-10 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
   if (error) return <Card className="mt-7 text-center"><h2 className="font-semibold">Couldn't load expenses</h2><p className="mt-2 break-words text-sm text-ink/65">{error}</p><Button className="mt-5 w-full" onClick={() => window.location.reload()}>Try again</Button></Card>;
