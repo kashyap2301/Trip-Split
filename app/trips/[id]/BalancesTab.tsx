@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar, Button, Card, Skeleton } from "../../../components";
-import { formatPaise } from "../../../lib/format";
-import { computeBalances } from "../../../lib/logic";
-import { getSupabase } from "../../../lib/supabase";
+import { Avatar, Button, Card, Skeleton } from "@/components";
+import { formatPaise } from "@/lib/format";
+import { computeBalances } from "@/lib/logic";
+import { getSupabase } from "@/lib/supabase";
 
 type Member = { id: string; name: string };
 type Props = { tripId: string; members: Member[] };
